@@ -11,7 +11,11 @@
 
 Демонстрация работы агента: [video/demo.mp4](video/demo.mp4)
 
-<video src="video/demo.mp4" controls width="100%"></video>
+
+
+Uploading video_result_3lab.mp4…
+
+
 
 ## О проекте
 
