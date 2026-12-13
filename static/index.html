@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шеф из холодильника</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #f4efe6; --ink: #2b2620; --muted: #8a8075; --card: #fffdf8; --line: #e3dacb;
+    --accent: #d9622b; --fresh: #4f9d69; --soon: #e0a526; --hot: #d9452b; --steel: #dfe4e8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: var(--bg) radial-gradient(circle at 1px 1px, #e6dccb 1px, transparent 0) 0 0/18px 18px; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  header button { margin-left: auto; }
+  main { display: grid; grid-template-columns: 300px 1fr 300px; gap: 18px; padding: 0 24px 24px;
+         height: calc(100vh - 70px); }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; height: auto; } }
+
+  /* --- холодильник --- */
+  .fridge { background: linear-gradient(160deg, #f7f9fa, var(--steel)); border-radius: 22px; padding: 18px 16px;
+            box-shadow: inset 0 0 0 2px #cfd6dc, 0 8px 20px #0001; position: relative; overflow: auto; }
+  .fridge::before { content: ""; position: absolute; right: 12px; top: 40px; width: 6px; height: 90px;
+                    border-radius: 3px; background: #b9c2ca; }
+  .fridge h2, .side h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 12px; }
+  .item { display: flex; flex-direction: column; background: #fff; border-radius: 10px; padding: 7px 10px;
+          margin: 0 14px 8px 0; box-shadow: 0 1px 2px #0001; transition: box-shadow .2s; }
+  .item:hover { box-shadow: 0 2px 8px #0002; }
+  .item .row { display: flex; justify-content: space-between; gap: 6px; }
+  .item b { font-weight: 600; }
+  .item small { color: var(--muted); }
+  .bar { height: 4px; border-radius: 2px; background: #eee; margin-top: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; }
+  .item input { font: inherit; font-size: 12.5px; border: 1px solid transparent; border-radius: 6px;
+                background: transparent; padding: 1px 4px; color: var(--ink); }
+  .item input:hover, .item input:focus { border-color: var(--line); background: #fff; outline: none; }
+  .item .amt { width: 82px; text-align: right; }
+  .item .days { width: 44px; text-align: right; }
+  .item .del { background: none; color: var(--muted); padding: 0 4px; font-size: 16px; line-height: 1; border-radius: 6px; }
+  .item .del:hover { color: var(--hot); background: #fbe9e5; }
+  .addform { display: grid; grid-template-columns: 1fr 70px 44px 30px; gap: 5px; margin: 0 14px 12px 0; }
+  .addform input { font: inherit; font-size: 12.5px; padding: 6px 7px; border: 1px solid #cfd6dc; border-radius: 8px; min-width: 0; }
+  .addform button { padding: 0; font-size: 18px; border-radius: 8px; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* --- чат --- */
+  .chat { display: flex; flex-direction: column; background: var(--card); border-radius: 18px;
+          box-shadow: 0 8px 24px #0000000d; border: 1px solid var(--line); min-height: 400px; overflow: hidden; }
+  #log { flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: #f6f1e8; border-bottom-left-radius: 4px; }
+  .msg.bot table { border-collapse: collapse; } .msg.bot td, .msg.bot th { border: 1px solid var(--line); padding: 3px 8px; }
+  .msg p { margin: .3em 0; } .msg h1, .msg h2, .msg h3 { font-size: 16px; margin: .5em 0 .2em; }
+  .typing { color: var(--muted); font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 20px; padding: 5px 12px;
+          cursor: pointer; font-size: 13px; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  form { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  input[type=text] { flex: 1; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); font: inherit; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 12px; padding: 10px 16px;
+           font: inherit; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; }
+
+  /* --- правая колонка --- */
+  .side { display: flex; flex-direction: column; gap: 12px; overflow: hidden; min-height: 0; }
+  .side > * { flex-shrink: 0; }
+  .note { background: #fff8b8; padding: 16px 18px 12px; box-shadow: 0 6px 14px #0002;
+          background-image: repeating-linear-gradient(#fff8b8 0 23px, #e9df8f 23px 24px); }
+  .note h2 { color: #8a7a2a; }
+  .note ul { margin: 0; padding-left: 18px; line-height: 24px; min-height: 24px; max-height: 120px; overflow-y: auto; }
+  .note h2 { display: flex; justify-content: space-between; align-items: center; }
+  .note .clear { background: none; color: #8a7a2a; font-size: 12px; padding: 2px 6px; text-transform: none; letter-spacing: 0; }
+  .note .clear:hover { background: #f3e98f; }
+  .note li .x { cursor: pointer; color: #a99a4a; margin-left: 4px; visibility: hidden; }
+  .note li:hover .x { visibility: visible; } .note li .x:hover { color: var(--hot); }
+  .note .empty { color: #a99a4a; font-style: italic; list-style: none; margin-left: -18px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+  .day h2 { margin-bottom: 8px; }
+  .day .goal { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .macro { display: grid; grid-template-columns: 62px 1fr 92px; align-items: center; gap: 8px; font-size: 13px; margin: 5px 0; }
+  .macro .track { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .macro .track i { display: block; height: 100%; border-radius: 4px; }
+  .macro span:last-child { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .formula { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .formula summary { cursor: pointer; color: var(--accent); }
+  .formula p { margin: 4px 0; } .formula div { white-space: pre-wrap; margin: 2px 0; }
+  .day ul { margin: 8px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--muted); }
+  .side > .tickets { flex: 1 1 0; flex-shrink: 1; min-height: 140px; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+  .ticket { background: #fff; border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 10px;
+            margin-bottom: 8px; font-size: 12.5px; box-shadow: 0 1px 3px #0001; animation: drop .35s ease; }
+  .ticket.n { border-left-color: #5b7bd5; }
+  .ticket .who { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .ticket code { font-weight: 600; color: var(--ink); }
+  .ticket { overflow-wrap: anywhere; }
+  .ticket .model { float: right; font-size: 10.5px; text-transform: none; letter-spacing: 0; background: #f1ece3;
+                   color: var(--muted); border-radius: 10px; padding: 1px 7px; }
+  .ticket details { margin-top: 4px; color: var(--muted); }
+  .ticket pre { white-space: pre-wrap; margin: 4px 0 0; font-size: 11.5px; max-height: 160px; overflow: auto; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:30px">🧑‍🍳</span>
+  <div><h1>Шеф из холодильника</h1>
+    <div class="sub">шеф + нутрициолог, рецепты из своей базы</div></div>
+  <button class="ghost" id="reset">↺ Новый холодильник</button>
+</header>
+<main>
+  <section class="fridge">
+    <h2>❄️ Холодильник</h2>
+    <form class="addform" id="addform" title="Если продукт уже есть, количество прибавится">
+      <input id="add-name" placeholder="продукт" required>
+      <input id="add-amt" placeholder="200 г" required>
+      <input id="add-days" type="number" min="0" placeholder="дн." title="сколько дней годен">
+      <button title="Добавить">+</button>
+    </form>
+    <div id="fridge"></div>
+    <div class="legend">🟩 свежее · 🟨 скоро · 🟥 горит (≤2 дн.)</div>
+  </section>
+
+  <section class="chat">
+    <div id="log"></div>
+    <div class="chips" id="chips"></div>
+    <form id="f"><input type="text" id="q" placeholder="Что приготовить из того, что есть?" autocomplete="off">
+      <button id="send">Спросить</button></form>
+  </section>
+
+  <section class="side">
+    <div class="day"><h2>КБЖУ за сегодня</h2><div id="day"></div></div>
+    <div class="note"><h2><span>🛒 Купить</span><button class="clear" id="shop-clear" title="Очистить список">очистить</button></h2><ul id="shop"></ul></div>
+    <h2 style="margin:0">Журнал вызовов</h2>
+    <div class="tickets" id="tickets"><div class="legend">Тут будут вызовы инструментов.</div></div>
+  </section>
+</main>
+
+<script>
+const SID = localStorage.sid || (localStorage.sid = Math.random().toString(36).slice(2));
+const $ = id => document.getElementById(id);
+const md = t => window.marked ? marked.parse(t) : t.replace(/[&<]/g, c => ({'&':'&amp;','<':'&lt;'}[c])).replace(/\n/g,'<br>');
+const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const CHIPS = ["Что срочно надо съесть? 🔥", "Меню на 3 дня", "Сколько калорий в сырниках?",
+               "Рассчитай мне норму: парень, 20 лет, 70 кг, 180 см, тренируюсь 3 раза в неделю, хочу набрать массу",
+               "Я съел 1 порцию сырников", "Сколько мне ещё можно съесть сегодня?",
+               "Я купил гречку 1 кг и брокколи 400 г", "Хочу ПП ужин"];
+CHIPS.forEach(c => { const b = document.createElement('span'); b.className = 'chip'; b.textContent = c;
+  b.onclick = () => send(c); $('chips').append(b); });
+
+function renderState(s) {
+  $('fridge').innerHTML = s.fridge.slice().sort((a,b) => a.expires_in_days - b.expires_in_days).map(i => {
+    const d = i.expires_in_days, col = d <= 2 ? 'var(--hot)' : d <= 5 ? 'var(--soon)' : 'var(--fresh)';
+    const w = Math.max(6, Math.min(100, d / 14 * 100)), n = esc(i.name);
+    return `<div class="item"><div class="row"><b>${d <= 2 ? '🔥 ' : ''}${n}</b>
+        <button class="del" data-name="${n}" title="Убрать из холодильника">×</button></div>
+      <div class="row"><small>годен <input class="days" type="number" min="0" value="${d}" data-name="${n}"> дн.</small>
+        <input class="amt" value="${esc(i.amount)}" data-name="${n}" title="Изменить количество"></div>
+      <div class="bar"><i style="width:${w}%;background:${col}"></i></div></div>`;
+  }).join('') || '<div class="legend">Пусто</div>';
+  renderDay(s.day);
+  $('shop').innerHTML = s.shopping.length ? s.shopping.map(x => `<li>${esc(x)}<span class="x" data-item="${esc(x)}" title="Убрать">×</span></li>`).join('')
+                                          : '<li class="empty">пока ничего</li>';
+}
+
+function renderDay(d) {
+  if (!d) return;
+  const t = d.target, rows = [['Ккал', 0, 'kcal', '#d9622b'], ['Белки', 1, 'protein', '#5b7bd5'],
+                              ['Жиры', 2, 'fat', '#e0a526'], ['Углев.', 3, 'carbs', '#4f9d69']];
+  let html = `<div class="goal">${t ? 'Цель: ' + esc(d.goal) : 'Норма не задана, попросите агента её рассчитать'}</div>`;
+  html += rows.map(([label, i, key, col]) => {
+    const eaten = d.eaten[i], norm = t ? t[key] : 0;
+    const w = norm ? Math.min(100, eaten / norm * 100) : 0;
+    const over = norm && eaten > norm;
+    return `<div class="macro"><span>${label}</span><div class="track"><i style="width:${w}%;background:${over ? 'var(--hot)' : col}"></i></div>
+            <span>${eaten}${norm ? ' / ' + norm : ''}${i ? ' г' : ''}</span></div>`;
+  }).join('');
+  if (d.entries.length || t) html += `<details class="formula"><summary>Как посчитано</summary>
+    <p>Съедено = сумма по записям дневника. КБЖУ блюда = Σ (значение на 100 г × масса / 100), на порцию = блюдо / порции.</p>
+    ${(d.formula || []).map(l => `<div>${esc(l)}</div>`).join('')}</details>`;
+  if (d.entries.length) html += '<ul>' + d.entries.map(e => `<li>${esc(e.dish)}: ${Math.round(e.kbju[0])} ккал</li>`).join('') + '</ul>';
+  $('day').innerHTML = html;
+}
+
+function addMsg(role, html) {
+  const d = document.createElement('div'); d.className = 'msg ' + role; d.innerHTML = html;
+  $('log').append(d); $('log').scrollTop = 1e9; return d;
+}
+
+function addTickets(trace) {
+  if (trace.length && $('tickets').querySelector('.legend')) $('tickets').innerHTML = '';
+  trace.forEach(t => {
+    const d = document.createElement('div'); d.className = 'ticket' + (t.agent === 'Нутрициолог' ? ' n' : '');
+    const args = typeof t.args === 'string' ? t.args : JSON.stringify(t.args, null, 0);
+    d.innerHTML = `<div class="who">${t.agent === 'Нутрициолог' ? '🥗' : '🧑‍🍳'} ${esc(t.agent)}${t.model ? `<span class="model">${esc(t.model)}</span>` : ''}</div>
+      <code>${esc(t.tool)}</code> <span style="color:var(--muted)">${esc(args).slice(0, 120)}</span>
+      <details><summary>результат</summary><pre>${esc(t.result)}</pre></details>`;
+    $('tickets').prepend(d);
+  });
+}
+
+async function send(text) {
+  text = (text ?? $('q').value).trim(); if (!text) return;
+  $('q').value = ''; $('send').disabled = true;
+  addMsg('user', esc(text));
+  const wait = addMsg('bot', '<span class="typing">Шеф заглядывает в холодильник…</span>');
+  try {
+    const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify({message: text, session_id: SID})});
+    const out = await r.json();
+    wait.innerHTML = md(out.reply || '…'); addTickets(out.trace); renderState(out.state);
+  } catch (e) { wait.innerHTML = '⚠️ ' + esc(e); }
+  $('send').disabled = false; $('q').focus(); $('log').scrollTop = 1e9;
+}
+
+async function fridgeApi(method, url, body) {
+  const r = await fetch(url, {method, headers: {'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+  renderState(await r.json());
+}
+$('addform').onsubmit = e => {
+  e.preventDefault();
+  const days = $('add-days').value;
+  fridgeApi('POST', '/api/fridge', {name: $('add-name').value.trim().toLowerCase(), amount: $('add-amt').value.trim(),
+                                    expires_in_days: days === '' ? null : +days, mode: 'add'});
+  $('addform').reset(); $('add-name').focus();
+};
+$('fridge').addEventListener('click', e => {
+  const b = e.target.closest('.del');
+  if (b) fridgeApi('DELETE', '/api/fridge/' + encodeURIComponent(b.dataset.name));
+});
+$('fridge').addEventListener('change', e => {
+  const t = e.target, item = t.closest('.item');
+  if (!t.dataset.name) return;
+  fridgeApi('POST', '/api/fridge', {name: t.dataset.name, mode: 'set',
+    amount: item.querySelector('.amt').value.trim(), expires_in_days: +item.querySelector('.days').value});
+});
+
+$('shop').addEventListener('click', e => {
+  const x = e.target.closest('.x');
+  if (x) fridgeApi('POST', '/api/shopping/remove', {item: x.dataset.item});
+});
+$('shop-clear').onclick = () => fridgeApi('POST', '/api/shopping/remove', {item: ''});
+
+$('f').onsubmit = e => { e.preventDefault(); send(); };
+$('reset').onclick = async () => {
+  const r = await fetch('/api/reset', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                       body: JSON.stringify({message: '', session_id: SID})});
+  renderState(await r.json()); $('log').innerHTML = ''; $('tickets').innerHTML = '';
+  addMsg('bot', md('Холодильник сброшен, начинаем заново.'));
+};
+fetch('/api/state').then(r => r.json()).then(renderState);
+addMsg('bot', md('Привет! Подскажу, что приготовить из того, что есть в холодильнике, рассчитаю норму калорий под вашу цель и буду вести дневник питания за день.'));
+</script>
+</body>
+</html>

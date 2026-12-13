@@ -1,0 +1,5 @@
+openai-agents>=0.27
+openai
+python-dotenv
+fastapi
+uvicorn

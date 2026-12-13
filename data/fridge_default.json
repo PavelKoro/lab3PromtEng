@@ -1,0 +1,17 @@
+{
+  "fridge": [
+    {"name": "яйца", "amount": "6 шт", "expires_in_days": 7},
+    {"name": "молоко", "amount": "500 мл", "expires_in_days": 2},
+    {"name": "кефир", "amount": "400 мл", "expires_in_days": 1},
+    {"name": "творог", "amount": "400 г", "expires_in_days": 3},
+    {"name": "сыр", "amount": "150 г", "expires_in_days": 14},
+    {"name": "куриное филе", "amount": "500 мл", "expires_in_days": 2},
+    {"name": "помидор", "amount": "300 г", "expires_in_days": 4},
+    {"name": "картофель", "amount": "1 кг", "expires_in_days": 30},
+    {"name": "лук", "amount": "3 шт", "expires_in_days": 30},
+    {"name": "морковь", "amount": "2 шт", "expires_in_days": 20},
+    {"name": "гречка", "amount": "500 г", "expires_in_days": 180},
+    {"name": "мука пшеничная", "amount": "1 кг", "expires_in_days": 180}
+  ],
+  "shopping": []
+}
